@@ -27,6 +27,7 @@ import onlineQueryRoutes from './onlineQuery.routes.js';
 import sectionRoutes from './section.routes.js';
 import blogRoutes from './blog.routes.js';
 import adminBlogRoutes from './admin_blog.routes.js';
+import searchRoutes from './search.routes.js';
 
 const router = Router();
 
@@ -58,6 +59,7 @@ router.use('/online-queries', onlineQueryRoutes);
 router.use('/sections', sectionRoutes);
 router.use('/blog', blogRoutes);
 router.use('/admin/blog', adminBlogRoutes);
+router.use('/search', searchRoutes);
 
 export default router;
 

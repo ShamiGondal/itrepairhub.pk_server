@@ -1,5 +1,6 @@
 import { getDb } from '../config/db.config.js';
 import { slugify, generateUniqueSlug } from '../utils/slugify.js';
+import { rebuildSearchIndex } from '../utils/searchIndex.js';
 
 /**
  * Get all services with optional filtering
@@ -571,6 +572,7 @@ export async function createService(req, res) {
         : originalPrice;
       service.discount_percentage = discountPercentage;
 
+      rebuildSearchIndex();
       return res.status(201).json({
         success: true,
         data: service,
@@ -907,6 +909,7 @@ export async function updateService(req, res) {
         : originalPrice;
       service.discount_percentage = discountPercentage;
 
+      rebuildSearchIndex();
       return res.status(200).json({
         success: true,
         data: service,
@@ -971,6 +974,7 @@ export async function deleteService(req, res) {
       });
     }
 
+    rebuildSearchIndex();
     return res.status(200).json({
       success: true,
       message: 'Service deleted successfully',
@@ -1033,6 +1037,7 @@ export async function addServiceImage(req, res) {
       [result.insertId]
     );
 
+    rebuildSearchIndex();
     return res.status(201).json({
       success: true,
       data: rows[0],
@@ -1110,6 +1115,7 @@ export async function updateServiceImage(req, res) {
       [image_id, service_id]
     );
 
+    rebuildSearchIndex();
     return res.status(200).json({
       success: true,
       data: rows[0],
@@ -1160,6 +1166,7 @@ export async function deleteServiceImage(req, res) {
       });
     }
 
+    rebuildSearchIndex();
     return res.status(200).json({
       success: true,
       message: 'Service image deleted successfully',

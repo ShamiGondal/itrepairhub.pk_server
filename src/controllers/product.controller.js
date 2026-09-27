@@ -1,5 +1,6 @@
 import { getDb } from '../config/db.config.js';
 import { slugify, generateUniqueSlug } from '../utils/slugify.js';
+import { rebuildSearchIndex } from '../utils/searchIndex.js';
 
 /**
  * Get all products with optional filtering
@@ -587,6 +588,7 @@ export async function createProduct(req, res) {
       product.discounted_price = discountPercentage > 0 ? parseFloat(discountedPrice.toFixed(2)) : originalPrice;
       product.discount_percentage = discountPercentage;
 
+      rebuildSearchIndex();
       return res.status(201).json({
         success: true,
         data: product,
@@ -933,6 +935,7 @@ export async function updateProduct(req, res) {
       product.discounted_price = discountPercentage > 0 ? parseFloat(discountedPrice.toFixed(2)) : originalPrice;
       product.discount_percentage = discountPercentage;
 
+      rebuildSearchIndex();
       return res.status(200).json({
         success: true,
         data: product,
@@ -997,6 +1000,7 @@ export async function deleteProduct(req, res) {
       });
     }
 
+    rebuildSearchIndex();
     return res.status(200).json({
       success: true,
       message: 'Product deleted successfully',
@@ -1059,6 +1063,7 @@ export async function addProductImage(req, res) {
       [result.insertId]
     );
 
+    rebuildSearchIndex();
     return res.status(201).json({
       success: true,
       data: rows[0],
@@ -1136,6 +1141,7 @@ export async function updateProductImage(req, res) {
       [image_id, product_id]
     );
 
+    rebuildSearchIndex();
     return res.status(200).json({
       success: true,
       data: rows[0],
@@ -1186,6 +1192,7 @@ export async function deleteProductImage(req, res) {
       });
     }
 
+    rebuildSearchIndex();
     return res.status(200).json({
       success: true,
       message: 'Product image deleted successfully',

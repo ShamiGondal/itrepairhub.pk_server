@@ -16,6 +16,10 @@ loadEnv();
 
 const app = express();
 
+// Search rate limiter keys on req.ip. The Next.js /api/search proxy forwards
+// the browser's X-Forwarded-For; this setting makes Express trust that header.
+app.set('trust proxy', 1);
+
 // Configure passport strategies (Google, etc.)
 configurePassport();
 
