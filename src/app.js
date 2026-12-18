@@ -6,8 +6,9 @@ import morgan from 'morgan';
 import passport from 'passport';
 import { config as loadEnv } from 'dotenv';
 import { createApiErrorHandler } from './utils/errorHandler.js';
-import { initDb } from './config/db.config.js';
+import { initDb, logDbError } from './config/db.config.js';
 import apiRouter from './routes/index.js';
+import authRoutes from './routes/auth.routes.js';
 import { configurePassport } from './config/passport.config.js';
 import { initUploadThing } from './utils/uploadthing.js';
 
@@ -41,8 +42,9 @@ const corsOriginHandler = (origin, callback) => {
     return callback(null, true);
   }
 
-  // Parse comma-separated origins
-  const allowedOrigins = process.env.CORS_ORIGIN.split(',').map(o => o.trim());
+  // Parse comma-separated origins (also fixes accidental ".https://" glue in env strings)
+  const normalized = process.env.CORS_ORIGIN.replace(/\.(https?:\/\/)/g, ',$1');
+  const allowedOrigins = normalized.split(',').map((o) => o.trim()).filter(Boolean);
 
   // Allow if origin is in the list or if request has no origin (e.g., Postman, server-to-server)
   if (!origin || allowedOrigins.includes(origin)) {
@@ -73,15 +75,18 @@ app.use(passport.initialize());
 // Healthcheck (for uptime monitoring and SSR pre-flight checks)
 app.get('/api/health', async (req, res) => {
   try {
-    await initDb().then(pool => pool.query('SELECT 1'));
+    await initDb().query('SELECT 1');
     res.status(200).json({ status: 'ok', db: 'connected' });
   } catch (err) {
+    logDbError('health', err);
     res.status(500).json({ status: 'error', db: 'disconnected' });
   }
 });
 
 // Main API router (Module 1: auth & user, plus future modules)
 app.use('/v1', apiRouter);
+// Legacy path used by older admin builds: /api/auth/* → same handlers as /v1/auth/*
+app.use('/api/auth', authRoutes);
 
 // Centralized error handler
 app.use(createApiErrorHandler());

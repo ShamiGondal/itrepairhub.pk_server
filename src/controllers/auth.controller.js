@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { getDb } from '../config/db.config.js';
+import { getDb, logDbError } from '../config/db.config.js';
 import { metaAPI } from '../utils/metaConversionsAPI.js';
 
 const JWT_EXPIRES_IN = '7d';
@@ -193,7 +193,16 @@ export async function login(req, res) {
       return res.status(400).json({ success: false, message: 'email and password are required' });
     }
 
-    const db = getDb();
+    let db;
+    try {
+      db = getDb();
+    } catch (dbError) {
+      logDbError('login init', dbError);
+      return res.status(503).json({
+        success: false,
+        message: 'Database connection error. Please check if MySQL is running and configured correctly.',
+      });
+    }
 
     // Execute database query with error handling
     let rows;
@@ -203,6 +212,7 @@ export async function login(req, res) {
         [email]
       );
     } catch (dbError) {
+      logDbError('login query', dbError);
       return res.status(503).json({ 
         success: false, 
         message: 'Database connection error. Please check if MySQL is running and configured correctly.' 
@@ -278,6 +288,7 @@ export async function adminLogin(req, res) {
         [email]
       );
     } catch (dbError) {
+      logDbError('adminLogin query', dbError);
       return res.status(503).json({ 
         success: false, 
         message: 'Database connection error. Please check if MySQL is running and configured correctly.' 
